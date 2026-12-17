@@ -10,6 +10,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.provider.MediaStore
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -66,6 +70,19 @@ class MainActivity : AppCompatActivity() {
     private val aspectLabels = arrayOf("4:3", "16:9", "1:1")
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var scaleDetector: ScaleGestureDetector
+    private lateinit var sensorManager: SensorManager
+    private var rotationSensor: Sensor? = null
+    private val rotationMatrix = FloatArray(9)
+    private val orientationAngles = FloatArray(3)
+    private val levelSensorListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (!levelEnabled || event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
+            SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+            SensorManager.getOrientation(rotationMatrix, orientationAngles)
+            binding.cameraGuides.rollDegrees = Math.toDegrees(orientationAngles[2].toDouble()).toFloat()
+        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -86,6 +103,8 @@ class MainActivity : AppCompatActivity() {
             window.isNavigationBarContrastEnforced = false
             window.isStatusBarContrastEnforced = false
         }
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         setupGestures()
         setupUiActions()
         renderMode()
@@ -177,9 +196,14 @@ class MainActivity : AppCompatActivity() {
             updateToolLabels()
         }
         binding.btnQuality.setOnClickListener {
+            if (activeRecording != null) {
+                Toast.makeText(this, "Hentikan rekaman sebelum mengubah kualitas", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             qualityCapture = !qualityCapture
-            Toast.makeText(this, if (qualityCapture) "Prioritas kualitas diterapkan saat kamera dibuka ulang" else "Prioritas kecepatan diterapkan saat kamera dibuka ulang", Toast.LENGTH_SHORT).show()
             updateToolLabels()
+            if (camera != null) startCamera()
+            Toast.makeText(this, if (qualityCapture) "Mode kualitas tinggi aktif" else "Mode respons cepat aktif", Toast.LENGTH_SHORT).show()
         }
         binding.btnGlass.setOnClickListener { showGlassOptions() }
         binding.btnStabilization.setOnClickListener {
@@ -495,6 +519,18 @@ class MainActivity : AppCompatActivity() {
                     else Toast.makeText(this, "Video tersimpan", Toast.LENGTH_SHORT).show()
                 }
             }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        rotationSensor?.let {
+            sensorManager.registerListener(levelSensorListener, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    override fun onPause() {
+        sensorManager.unregisterListener(levelSensorListener)
+        super.onPause()
     }
 
     override fun onDestroy() {
