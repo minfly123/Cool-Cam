@@ -23,6 +23,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
 
+      - name: Fix constraint attributes in activity_main.xml
+        run: |
+          sed -i 's/android:layout_constraint/app:layout_constraint/g' app/src/main/res/layout/activity_main.xml
+
       - name: Build Debug APK
         run: |
           chmod +x ./gradlew
