@@ -27,9 +27,8 @@ class CoolCamGalleryActivity : AppCompatActivity() {
         val items = loadCoolCamMedia()
         binding.tvEmptyGallery.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         binding.rvCoolCamGallery.adapter = GalleryAdapter(items) { item ->
-            val playbackUri = item.motionUri ?: item.uri
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(playbackUri, if (item.isVideo || item.motionUri != null) "video/*" else "image/*")
+                setDataAndType(item.uri, if (item.isVideo) "video/*" else "image/*")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(intent)
@@ -115,6 +114,17 @@ class CoolCamGalleryActivity : AppCompatActivity() {
                 else -> "IMG"
             }
             holder.itemBinding.root.setOnClickListener { onClick(item) }
+            holder.itemBinding.root.setOnLongClickListener {
+                val motion = item.motionUri
+                if (motion != null) {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(motion, "video/*")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    holder.itemBinding.root.context.startActivity(intent)
+                    true
+                } else false
+            }
         }
 
         override fun getItemCount(): Int = items.size
