@@ -27,8 +27,9 @@ class CoolCamGalleryActivity : AppCompatActivity() {
         val items = loadCoolCamMedia()
         binding.tvEmptyGallery.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         binding.rvCoolCamGallery.adapter = GalleryAdapter(items) { item ->
+            val playbackUri = item.motionUri ?: item.uri
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(item.uri, if (item.isVideo) "video/*" else "image/*")
+                setDataAndType(playbackUri, if (item.isVideo || item.motionUri != null) "video/*" else "image/*")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(intent)
@@ -78,7 +79,19 @@ class CoolCamGalleryActivity : AppCompatActivity() {
 
         queryCollection(imageUri, isVideo = false)
         queryCollection(videoUri, isVideo = true)
+
+        val liveVideos = results
+            .filter { it.isVideo && it.name.endsWith("_LIVE.mp4", ignoreCase = true) }
+            .associateBy { it.name.removeSuffix("_LIVE.mp4") }
         return results
+            .filterNot { it.isVideo && it.name.endsWith("_LIVE.mp4", ignoreCase = true) }
+            .map { item ->
+                if (item.isVideo) item
+                else {
+                    val baseName = item.name.removeSuffix(".jpg").removeSuffix(".jpeg")
+                    item.copy(motionUri = liveVideos[baseName]?.uri)
+                }
+            }
     }
 
     private class GalleryAdapter(
@@ -96,7 +109,11 @@ class CoolCamGalleryActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = items[position]
             holder.itemBinding.imgThumb.setImageURI(item.uri)
-            holder.itemBinding.tvMediaBadge.text = if (item.isVideo) "VID" else "IMG"
+            holder.itemBinding.tvMediaBadge.text = when {
+                item.motionUri != null -> "LIVE"
+                item.isVideo -> "VID"
+                else -> "IMG"
+            }
             holder.itemBinding.root.setOnClickListener { onClick(item) }
         }
 
