@@ -205,6 +205,23 @@
             android:textSize="10sp" />
     </LinearLayout>
 
+    <SeekBar
+        android:id="@+id/zoomSlider"
+        android:layout_width="0dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="76dp"
+        android:layout_marginEnd="76dp"
+        android:layout_marginBottom="8dp"
+        android:max="1000"
+        android:progress="200"
+        android:progressTint="#FFFFFF"
+        android:thumbTint="#FFFFFF"
+        android:progressBackgroundTint="#66FFFFFF"
+        android:elevation="14dp"
+        app:layout_constraintBottom_toTopOf="@id/zoomPill"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <LinearLayout
         android:id="@+id/bottomGlassDock"
         android:layout_width="0dp"
