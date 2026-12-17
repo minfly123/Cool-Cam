@@ -23,10 +23,19 @@ jobs:
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
 
-      - name: Fix constraint attributes in activity_main.xml
+      - name: Fix layout_constraint across XML layouts
         run: |
-          sed -i 's/android:layout_constraint/app:layout_constraint/g' app/src/main/res/layout/activity_main.xml
-          grep -n "layout_constraint" app/src/main/res/layout/activity_main.xml | head -n 20
+          python3 -c '
+          import glob
+          for path in glob.glob("app/src/**/res/**/*.xml", recursive=True):
+              with open(path, "r", encoding="utf-8") as f:
+                  text = f.read()
+              new_text = text.replace("android:layout_constraint", "app:layout_constraint")
+              if new_text != text:
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(new_text)
+                  print("Updated:", path)
+          '
 
       - name: Build Debug APK
         run: |
