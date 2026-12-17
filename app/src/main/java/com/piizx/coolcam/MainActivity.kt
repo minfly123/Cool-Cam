@@ -292,56 +292,91 @@ class MainActivity : AppCompatActivity() {
 
     private fun showToolsPanel() {
         val labels = arrayOf(
-            "FLASH  •  Lampu kilat",
-            "LIVE PHOTO  •  Foto bergerak",
-            "STABILIZATION  •  Stabilisasi video",
-            "ASPECT  •  Rasio bingkai",
-            "HDR / QUALITY  •  Prioritas kualitas",
-            "EXPOSURE  •  Kompensasi cahaya",
-            "GRID  •  Panduan komposisi",
-            "TIMER  •  3 atau 10 detik",
-            "LEVEL  •  Garis horizon",
-            "GLASS  •  Gaya antarmuka",
-            "WATERMARK  •  Identitas foto",
-            "ABOUT  •  Tentang Cool-Cam"
+            "FLASH", "LIVE", "RASIO",
+            "HDR", "EKSPOSUR", "PANDUAN",
+            "TIMER", "FILTER", "GLASS",
+            "ALAT", "WATERMARK", "TENTANG"
         )
-        val actions = arrayOf(
+        val icons = arrayOf("ϟ", "◎", "▣", "HDR", "±", "▦", "◴", "◉", "◌", "⌁", "▱", "ⓘ")
+        val actions = arrayOf<() -> Unit>(
             { binding.btnFlash.performClick() },
             { binding.btnLivePhoto.performClick() },
-            { binding.btnStabilization.performClick() },
             { binding.btnAspect.performClick() },
             { binding.btnQuality.performClick() },
             { showExposurePanel() },
-            { binding.btnGrid.performClick() },
+            {
+                gridEnabled = !gridEnabled
+                binding.cameraGuides.gridEnabled = gridEnabled
+                updateToolLabels()
+            },
             { binding.btnTimer.performClick() },
-            { binding.btnLevel.performClick() },
+            { selectMode(CamMode.FILTERS) },
             { showGlassOptions() },
+            { binding.btnStabilization.performClick() },
             { binding.btnWatermark.performClick() },
             { binding.btnAbout.performClick() }
         )
-        val container = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(22, 10, 22, 10)
+
+        val grid = android.widget.GridLayout(this).apply {
+            columnCount = 3
+            setPadding(12, 18, 12, 18)
         }
-        val dialog = AlertDialog.Builder(this).setTitle("COOL-CAM TOOLS").setView(container).setNegativeButton("TUTUP", null).create()
+        val dialog = AlertDialog.Builder(this)
+            .setView(grid)
+            .setNegativeButton("TUTUP", null)
+            .create()
+
         labels.forEachIndexed { index, label ->
-            val button = android.widget.TextView(this).apply {
-                text = label
-                textSize = 14f
-                setTextColor(android.graphics.Color.WHITE)
-                setPadding(16, 15, 16, 15)
-                background = getDrawable(R.drawable.bg_glass_pill)
+            val tile = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                setPadding(4, 8, 4, 8)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { dialog.dismiss(); actions[index]() }
+                setOnClickListener {
+                    dialog.dismiss()
+                    actions[index]()
+                }
             }
-            val params = android.widget.LinearLayout.LayoutParams(-1, -2)
-            params.bottomMargin = 8
-            container.addView(button, params)
+            val icon = android.widget.TextView(this).apply {
+                text = icons[index]
+                textSize = if (index == 3) 17f else 28f
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+                background = getDrawable(R.drawable.bg_glass_pill)
+                elevation = 2f
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    (64 * resources.displayMetrics.density).toInt(),
+                    (64 * resources.displayMetrics.density).toInt()
+                )
+            }
+            val caption = android.widget.TextView(this).apply {
+                text = label
+                textSize = 10f
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, 8, 0, 2)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            tile.addView(icon)
+            tile.addView(caption)
+            val params = android.widget.GridLayout.LayoutParams().apply {
+                width = 0
+                height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = android.widget.GridLayout.spec(index % 3, 1f)
+                rowSpec = android.widget.GridLayout.spec(index / 3)
+                setMargins(3, 5, 3, 5)
+            }
+            grid.addView(tile, params)
         }
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(R.drawable.bg_tools_dialog)
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.92f).toInt(),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+            dialog.window?.setGravity(android.view.Gravity.CENTER)
         }
         dialog.show()
         dialog.window?.setBackgroundDrawableResource(R.drawable.bg_tools_dialog)
