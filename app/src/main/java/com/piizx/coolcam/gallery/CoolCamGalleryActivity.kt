@@ -109,7 +109,7 @@ class CoolCamGalleryActivity : AppCompatActivity() {
             val item = items[position]
             holder.itemBinding.imgThumb.setImageURI(item.uri)
             holder.itemBinding.tvMediaBadge.text = when {
-                item.motionUri != null -> "LIVE"
+                item.motionUri != null || item.name.endsWith("MP.jpg", ignoreCase = true) -> "LIVE"
                 item.isVideo -> "VID"
                 else -> "IMG"
             }
