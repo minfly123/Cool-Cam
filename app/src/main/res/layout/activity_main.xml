@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#070A12">
+    android:background="#000000">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
@@ -28,7 +28,7 @@
 
     <View
         android:layout_width="0dp"
-        android:layout_height="190dp"
+        android:layout_height="230dp"
         android:background="@drawable/bg_top_scrim"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -36,7 +36,7 @@
 
     <View
         android:layout_width="0dp"
-        android:layout_height="270dp"
+        android:layout_height="300dp"
         android:background="@drawable/bg_bottom_scrim"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -45,64 +45,101 @@
     <LinearLayout
         android:id="@+id/topGlassBar"
         android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_glass_panel"
-        android:gravity="center_vertical"
+        android:layout_height="64dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="86dp"
+        android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="11dp"
+        android:paddingHorizontal="4dp"
         android:elevation="12dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
-            android:id="@+id/btnInfo"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_glass_pill"
-            android:gravity="center"
-            android:text="ⓘ"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp" />
-
-        <TextView
-            android:id="@+id/tvAppBrand"
+            android:id="@+id/btnFlash"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="COOL-CAM"
+            android:text="ϟ"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:letterSpacing="0.08"
+            android:textSize="31sp" />
+
+        <TextView
+            android:id="@+id/btnLivePhoto"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="◎"
+            android:textColor="#FFFFFF"
+            android:textSize="27sp" />
+
+        <TextView
+            android:id="@+id/btnQuality"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="HDR"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnAspect"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="4:3"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnGlass"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="◉"
+            android:textColor="#FFFFFF"
+            android:textSize="25sp" />
 
         <TextView
             android:id="@+id/btnTools"
-            android:layout_width="42dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="7dp"
-            android:background="@drawable/bg_glass_pill"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
             android:gravity="center"
-            android:text="⋯"
+            android:text="LUT"
             android:textColor="#FFFFFF"
-            android:textSize="24sp" />
-
-        <TextView
-            android:id="@+id/btnFlash"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_glass_pill"
-            android:gravity="center"
-            android:paddingHorizontal="11dp"
-            android:text="⚡ OFF"
-            android:textColor="#FFFFFF"
-            android:textSize="10sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvAppBrand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="COOL-CAM"
+        android:textColor="#FFFFFF"
+        android:textSize="10sp"
+        android:letterSpacing="0.18"
+        android:alpha="0.72"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/btnInfo"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvCountdown"
@@ -122,21 +159,21 @@
     <LinearLayout
         android:id="@+id/zoomPill"
         android:layout_width="wrap_content"
-        android:layout_height="46dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/bg_glass_panel"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp"
+        android:paddingHorizontal="10dp"
         android:elevation="12dp"
-        app:layout_constraintBottom_toTopOf="@id/modeScroller"
+        app:layout_constraintBottom_toTopOf="@id/bottomGlassDock"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="14dp">
+        app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
             android:id="@+id/btnZoom05"
             android:layout_width="48dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:gravity="center"
             android:text="0.6×"
             android:textColor="#FFFFFF"
@@ -144,16 +181,16 @@
         <TextView
             android:id="@+id/btnZoom1"
             android:layout_width="48dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:gravity="center"
             android:text="1×"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textColor="#FFD84A"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:id="@+id/btnZoom2"
             android:layout_width="48dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:gravity="center"
             android:text="2×"
             android:textColor="#FFFFFF"
@@ -161,139 +198,122 @@
         <TextView
             android:id="@+id/tvZoomReadout"
             android:layout_width="48dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:gravity="center"
             android:text="1.0×"
             android:textColor="#DDEBFF"
             android:textSize="10sp" />
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/modeScroller"
-        android:layout_width="0dp"
-        android:layout_height="42dp"
-        android:layout_marginBottom="14dp"
-        android:scrollbars="none"
-        android:fillViewport="false"
-        app:layout_constraintBottom_toTopOf="@id/bottomGlassDock"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_glass_panel"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
-
-            <TextView android:id="@+id/modeTimeLapse" style="@style/CameraModeItem" android:text="TIME-LAPSE" />
-            <TextView android:id="@+id/modeSlowMo" style="@style/CameraModeItem" android:text="SLO-MO" />
-            <TextView android:id="@+id/modeCinematic" style="@style/CameraModeItem" android:text="CINEMA" />
-            <TextView android:id="@+id/modeVideo" style="@style/CameraModeItem" android:text="VIDEO" />
-            <TextView android:id="@+id/modePhoto" style="@style/CameraModeItem" android:text="FOTO" />
-            <TextView android:id="@+id/modePortrait" style="@style/CameraModeItem" android:text="POTRET" />
-            <TextView android:id="@+id/modePro" style="@style/CameraModeItem" android:text="PRO" />
-            <TextView android:id="@+id/modeFilters" style="@style/CameraModeItem" android:text="FILTER" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
     <LinearLayout
         android:id="@+id/bottomGlassDock"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_glass_panel"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="26dp"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="11dp"
-        android:paddingBottom="12dp"
-        android:paddingHorizontal="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:elevation="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:id="@+id/btnLivePhoto"
-            android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:background="@drawable/bg_glass_pill"
-            android:gravity="center"
-            android:paddingHorizontal="15dp"
-            android:text="● LIVE PHOTO"
-            android:textColor="#FFFFFF"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnOpenGallery"
-                android:layout_width="62dp"
-                android:layout_height="48dp"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
-                android:text="GALERI"
+                android:text="▧"
                 android:textColor="#FFFFFF"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="25sp" />
 
-            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <FrameLayout
                 android:id="@+id/btnShutter"
-                android:layout_width="78dp"
-                android:layout_height="78dp"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 android:background="@drawable/bg_shutter_outer">
 
                 <View
                     android:id="@+id/shutterInner"
-                    android:layout_width="62dp"
-                    android:layout_height="62dp"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_shutter_inner" />
             </FrameLayout>
 
-            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/btnSwitchLens"
-                android:layout_width="62dp"
-                android:layout_height="48dp"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
-                android:text="FLIP"
+                android:text="⟳"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="29sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <HorizontalScrollView
+            android:id="@+id/modeScroller"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:layout_height="52dp"
+            android:layout_marginTop="22dp"
+            android:scrollbars="none"
+            android:fillViewport="false">
 
-            <TextView android:id="@+id/btnTimer" style="@style/ToolChip" android:text="TIMER OFF" />
-            <TextView android:id="@+id/btnAspect" style="@style/ToolChip" android:text="4:3" />
-            <TextView android:id="@+id/btnExposure" style="@style/ToolChip" android:text="EV" />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_glass_panel"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <TextView android:id="@+id/modeTimeLapse" style="@style/CameraModeItem" android:text="TIME-LAPSE" />
+                <TextView android:id="@+id/modeSlowMo" style="@style/CameraModeItem" android:text="SLO-MO" />
+                <TextView android:id="@+id/modeCinematic" style="@style/CameraModeItem" android:text="CINEMA" />
+                <TextView android:id="@+id/modeVideo" style="@style/CameraModeItem" android:text="VIDEO" />
+                <TextView android:id="@+id/modePhoto" style="@style/CameraModeItem" android:text="FOTO" />
+                <TextView android:id="@+id/modePortrait" style="@style/CameraModeItem" android:text="POTRET" />
+                <TextView android:id="@+id/modePro" style="@style/CameraModeItem" android:text="PRO" />
+                <TextView android:id="@+id/modeFilters" style="@style/CameraModeItem" android:text="FILTER" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/btnTimer"
+            style="@style/ToolChip"
+            android:layout_marginTop="8dp"
+            android:text="TIMER OFF"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/btnExposure"
+            style="@style/ToolChip"
+            android:text="EV"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Tool actions referenced by the tools grid -->
     <TextView android:id="@+id/btnGrid" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
     <TextView android:id="@+id/btnLevel" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
-    <TextView android:id="@+id/btnQuality" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
-    <TextView android:id="@+id/btnGlass" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
     <TextView android:id="@+id/btnStabilization" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
     <TextView android:id="@+id/btnWatermark" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
     <TextView android:id="@+id/btnAbout" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
