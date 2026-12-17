@@ -63,9 +63,9 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="ϟ"
+            android:text="FLASH"
             android:textColor="#FFFFFF"
-            android:textSize="31sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/btnLivePhoto"
@@ -73,9 +73,9 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="◎"
+            android:text="LIVE"
             android:textColor="#FFFFFF"
-            android:textSize="27sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/btnQuality"
@@ -105,9 +105,9 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="◉"
+            android:text="FILTER"
             android:textColor="#FFFFFF"
-            android:textSize="25sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/btnTools"
@@ -115,7 +115,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="LUT"
+            android:text="TOOLS"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -250,7 +250,7 @@
                 android:layout_height="58dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
-                android:text="▧"
+                android:text=""
                 android:textColor="#FFFFFF"
                 android:textSize="25sp" />
 
@@ -284,9 +284,9 @@
                 android:layout_height="58dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
-                android:text="⟳"
+                android:text=""
                 android:textColor="#FFFFFF"
-                android:textSize="29sp" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <HorizontalScrollView
