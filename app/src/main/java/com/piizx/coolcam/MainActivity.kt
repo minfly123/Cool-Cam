@@ -621,6 +621,13 @@ class MainActivity : AppCompatActivity() {
             activeRecording = null
             return
         }
+        if (livePhotoRecording != null) {
+            livePreRollWanted = false
+            liveRotationRunnable?.let { handler.removeCallbacks(it) }
+            livePhotoRecording?.stop()
+            handler.postDelayed({ toggleVideoRecording() }, 300L)
+            return
+        }
         val capture = videoCapture ?: return
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, mediaName("CoolCamVid_"))
@@ -631,7 +638,6 @@ class MainActivity : AppCompatActivity() {
         val output = MediaStoreOutputOptions.Builder(contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
             .setContentValues(values).build()
         livePreRollWanted = false
-        livePhotoRecording?.stop()
         activeRecording = capture.output.prepareRecording(this, output)
             .start(ContextCompat.getMainExecutor(this)) { event ->
                 if (event is VideoRecordEvent.Finalize) {
