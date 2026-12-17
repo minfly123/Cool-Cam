@@ -26,6 +26,7 @@ jobs:
       - name: Fix constraint attributes in activity_main.xml
         run: |
           sed -i 's/android:layout_constraint/app:layout_constraint/g' app/src/main/res/layout/activity_main.xml
+          grep -n "layout_constraint" app/src/main/res/layout/activity_main.xml | head -n 20
 
       - name: Build Debug APK
         run: |
