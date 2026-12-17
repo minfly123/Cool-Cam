@@ -151,6 +151,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupUiActions() {
+        fun applyIcon(view: android.widget.TextView, iconRes: Int, label: String) {
+            view.text = label
+            view.textSize = 8.5f
+            view.gravity = android.view.Gravity.CENTER
+            view.compoundDrawablePadding = 1
+            view.setCompoundDrawablesWithIntrinsicBounds(null, getDrawable(iconRes), null, null)
+        }
+        applyIcon(binding.btnFlash, R.drawable.ic_flash, "FLASH")
+        applyIcon(binding.btnLivePhoto, R.drawable.ic_live, "LIVE")
+        applyIcon(binding.btnAspect, R.drawable.ic_crop, "4:3")
+        applyIcon(binding.btnGlass, R.drawable.ic_filter, "FILTER")
+        applyIcon(binding.btnTools, R.drawable.ic_filter, "TOOLS")
+        applyIcon(binding.btnOpenGallery, R.drawable.ic_gallery, "")
+        applyIcon(binding.btnSwitchLens, R.drawable.ic_switch, "")
         binding.btnInfo.setOnClickListener {
             InfoDialogFragment().show(supportFragmentManager, "InfoDialog")
         }
@@ -297,7 +311,7 @@ class MainActivity : AppCompatActivity() {
         currentMode == CamMode.SLO_MO || currentMode == CamMode.TIME_LAPSE || currentMode == CamMode.CINEMATIC
 
     private fun updateLivePhotoButton() {
-        binding.btnLivePhoto.text = if (livePhotoEnabled) "● LIVE PHOTO" else "LIVE OFF"
+        binding.btnLivePhoto.text = if (livePhotoEnabled) "LIVE" else "OFF"
         binding.btnLivePhoto.alpha = if (livePhotoEnabled) 1f else 0.62f
     }
 
@@ -306,7 +320,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnAspect.text = aspectLabels[aspectIndex]
         binding.btnGrid.alpha = if (gridEnabled) 1f else 0.65f
         binding.btnLevel.alpha = if (levelEnabled) 1f else 0.65f
-        binding.btnQuality.text = if (qualityCapture) "QUALITY +" else "QUICK"
+        binding.btnQuality.text = if (qualityCapture) "HDR" else "HDR OFF"
     }
 
     private fun showToolsPanel() {
