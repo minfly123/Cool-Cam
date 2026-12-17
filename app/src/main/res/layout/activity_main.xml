@@ -288,4 +288,14 @@
             <TextView android:id="@+id/btnExposure" style="@style/ToolChip" android:text="EV" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Tool actions referenced by the tools grid -->
+    <TextView android:id="@+id/btnGrid" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnLevel" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnQuality" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnGlass" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnStabilization" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnWatermark" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnAbout" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
