@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Cool Cam</string>
+    <string name="info_title">Tentang Cool Cam</string>
+    <string name="info_developer">Developer: PiiZx</string>
+    <string name="info_tiktok">TikTok: @alwayspiizx</string>
+    <string name="info_free_notice">Pemberitahuan: Cool Cam adalah aplikasi kamera gratis untuk semua pengguna.</string>
+    <string name="gallery_title">Galeri Cool Cam</string>
+    <string name="gallery_empty">Belum ada foto atau video di folder CoolCam.</string>
+</resources>
