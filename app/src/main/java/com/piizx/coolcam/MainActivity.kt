@@ -140,6 +140,7 @@ class MainActivity : AppCompatActivity() {
                 currentZoom = target
                 camera?.cameraControl?.setZoomRatio(target)
                 binding.tvZoomReadout.text = String.format(Locale.US, "%.1fx", target)
+                syncZoomSlider(target)
                 return true
             }
         })
@@ -178,6 +179,21 @@ class MainActivity : AppCompatActivity() {
         binding.btnZoom05.setOnClickListener { animateZoomTo(0.6f) }
         binding.btnZoom1.setOnClickListener { animateZoomTo(1.0f) }
         binding.btnZoom2.setOnClickListener { animateZoomTo(2.0f) }
+        binding.zoomSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val state = camera?.cameraInfo?.zoomState?.value ?: return
+                val fraction = progress / 1000f
+                val ratio = state.minZoomRatio *
+                    Math.pow((state.maxZoomRatio / state.minZoomRatio).toDouble(), fraction.toDouble()).toFloat()
+                zoomAnimator?.cancel()
+                currentZoom = ratio
+                camera?.cameraControl?.setZoomRatio(ratio)
+                binding.tvZoomReadout.text = String.format(Locale.US, "%.1fx", ratio)
+            }
+            override fun onStartTrackingTouch(bar: SeekBar?) { zoomAnimator?.cancel() }
+            override fun onStopTrackingTouch(bar: SeekBar?) = Unit
+        })
         binding.btnSwitchLens.setOnClickListener {
             lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK)
                 CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
@@ -440,9 +456,18 @@ class MainActivity : AppCompatActivity() {
                 currentZoom = it.animatedValue as Float
                 camera?.cameraControl?.setZoomRatio(currentZoom)
                 binding.tvZoomReadout.text = String.format(Locale.US, "%.1fx", currentZoom)
+                syncZoomSlider(currentZoom)
             }
             start()
         }
+    }
+
+    private fun syncZoomSlider(zoom: Float) {
+        val state = camera?.cameraInfo?.zoomState?.value ?: return
+        val range = (state.maxZoomRatio / state.minZoomRatio).coerceAtLeast(1.0001f)
+        val fraction = (kotlin.math.ln((zoom / state.minZoomRatio).coerceAtLeast(1f)) /
+            kotlin.math.ln(range)).coerceIn(0f, 1f)
+        binding.zoomSlider.progress = (fraction * 1000f).toInt()
     }
 
     private fun ensurePermissionsAndStart() {
@@ -476,6 +501,7 @@ class MainActivity : AppCompatActivity() {
                     currentZoom = currentZoom.coerceIn(state.minZoomRatio, state.maxZoomRatio)
                     camera?.cameraControl?.setZoomRatio(currentZoom)
                     binding.tvZoomReadout.text = String.format(Locale.US, "%.1fx", currentZoom)
+                    syncZoomSlider(currentZoom)
                 }
                 camera?.cameraControl?.setExposureCompensationIndex(exposureIndex)
             } catch (e: Exception) {
