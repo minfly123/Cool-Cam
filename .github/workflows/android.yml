@@ -26,15 +26,15 @@ jobs:
       - name: Fix layout_constraint across XML layouts
         run: |
           python3 -c '
-          import glob
-          for path in glob.glob("app/src/**/res/**/*.xml", recursive=True):
-              with open(path, "r", encoding="utf-8") as f:
-                  text = f.read()
+          import pathlib
+          for path in pathlib.Path(".").rglob("activity_main.xml"):
+              text = path.read_text(encoding="utf-8")
               new_text = text.replace("android:layout_constraint", "app:layout_constraint")
               if new_text != text:
-                  with open(path, "w", encoding="utf-8") as f:
-                      f.write(new_text)
+                  path.write_text(new_text, encoding="utf-8")
                   print("Updated:", path)
+              else:
+                  print("Checked (no android:layout_constraint):", path)
           '
 
       - name: Build Debug APK
