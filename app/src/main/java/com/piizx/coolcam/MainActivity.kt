@@ -490,9 +490,10 @@ class MainActivity : AppCompatActivity() {
     private fun takePhoto() {
         val capture = imageCapture ?: return
         val doCapture = {
-            val name = mediaName("CoolCam_")
             val shutterNanos = SystemClock.elapsedRealtimeNanos()
-            if (livePhotoEnabled && livePhotoRecording != null && liveSegmentStartNanos > 0L) {
+            val isLiveCapture = livePhotoEnabled && livePhotoRecording != null && liveSegmentStartNanos > 0L
+            val name = mediaName("CoolCam_") + if (isLiveCapture) "MP" else ""
+            if (isLiveCapture) {
                 pendingLiveBaseName = name
                 pendingLivePhotoUri = null
                 pendingLiveClipFile = null
@@ -701,18 +702,17 @@ class MainActivity : AppCompatActivity() {
    xmlns:Item="http://ns.google.com/photos/1.0/container/item/"
    GCamera:MotionPhoto="1"
    GCamera:MotionPhotoVersion="1"
-   GCamera:MotionPhotoPresentationTimestampUs="1500000"
    GCamera:MicroVideo="1"
    GCamera:MicroVideoVersion="1"
    GCamera:MicroVideoOffset="${motionFile.length()}"
-   GCamera:MicroVideoPresentationTimestampUs="1500000">
+   GCamera:MicroVideoPresentationTimestampUs="-1">
    <Container:Directory>
     <rdf:Seq>
      <rdf:li rdf:parseType="Resource">
       <Container:Item Item:Mime="image/jpeg" Item:Semantic="Primary" Item:Length="0" Item:Padding="0"/>
      </rdf:li>
      <rdf:li rdf:parseType="Resource">
-      <Container:Item Item:Mime="video/mp4" Item:Semantic="Motion" Item:Length="${motionFile.length()}" Item:Padding="0"/>
+      <Container:Item Item:Mime="video/mp4" Item:Semantic="MotionPhoto" Item:Length="${motionFile.length()}"/>
      </rdf:li>
     </rdf:Seq>
    </Container:Directory>
