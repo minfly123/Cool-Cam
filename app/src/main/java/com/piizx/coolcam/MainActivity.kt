@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.net.Uri
 import android.media.MediaExtractor
 import android.media.MediaMuxer
 import android.media.MediaFormat
@@ -70,6 +71,8 @@ class MainActivity : AppCompatActivity() {
     private var livePreRollWanted = false
     private var pendingLiveBaseName: String? = null
     private var pendingLiveShutterUs = 0L
+    private var pendingLivePhotoUri: Uri? = null
+    private var pendingLiveClipFile: File? = null
     private var liveRotationRunnable: Runnable? = null
     private var lensFacing = CameraSelector.LENS_FACING_BACK
     private var currentMode = CamMode.PHOTO
@@ -491,6 +494,8 @@ class MainActivity : AppCompatActivity() {
             val shutterNanos = SystemClock.elapsedRealtimeNanos()
             if (livePhotoEnabled && livePhotoRecording != null && liveSegmentStartNanos > 0L) {
                 pendingLiveBaseName = name
+                pendingLivePhotoUri = null
+                pendingLiveClipFile = null
                 pendingLiveShutterUs = ((shutterNanos - liveSegmentStartNanos).coerceAtLeast(0L)) / 1000L
                 liveRotationRunnable?.let { handler.removeCallbacks(it) }
                 handler.postDelayed({ livePhotoRecording?.stop() }, 1500L)
@@ -507,11 +512,19 @@ class MainActivity : AppCompatActivity() {
             capture.takePicture(output, ContextCompat.getMainExecutor(this),
                 object : ImageCapture.OnImageSavedCallback {
                     override fun onImageSaved(result: ImageCapture.OutputFileResults) {
-                        Toast.makeText(this@MainActivity, if (pendingLiveBaseName == name) "Live Photo sedang diproses…" else "Foto tersimpan di Pictures/CoolCam", Toast.LENGTH_SHORT).show()
+                        if (pendingLiveBaseName == name) {
+                            pendingLivePhotoUri = result.savedUri
+                            completePendingMotionPhoto(name)
+                        } else {
+                            Toast.makeText(this@MainActivity, "Foto tersimpan di Pictures/CoolCam", Toast.LENGTH_SHORT).show()
+                        }
                     }
                     override fun onError(error: ImageCaptureException) {
                         if (pendingLiveBaseName == name) {
                             pendingLiveBaseName = null
+                            pendingLivePhotoUri = null
+                            pendingLiveClipFile?.delete()
+                            pendingLiveClipFile = null
                             livePhotoRecording?.stop()
                         }
                         Toast.makeText(this@MainActivity, "Gagal mengambil foto: ${error.message}", Toast.LENGTH_SHORT).show()
@@ -565,11 +578,21 @@ class MainActivity : AppCompatActivity() {
                     val baseName = pendingLiveBaseName
                     if (baseName != null && source != null) {
                         val shutterUs = pendingLiveShutterUs
-                        pendingLiveBaseName = null
                         Thread {
-                            val ok = trimAndPublishLiveClip(source, baseName, shutterUs)
+                            val clip = trimLiveClipToFile(source, baseName, shutterUs)
                             runOnUiThread {
-                                Toast.makeText(this, if (ok) "Live Photo tersimpan bersama klip gerak" else "Klip Live Photo gagal dibuat", Toast.LENGTH_SHORT).show()
+                                if (clip != null && pendingLiveBaseName == baseName) {
+                                    pendingLiveClipFile = clip
+                                    completePendingMotionPhoto(baseName)
+                                } else {
+                                    clip?.delete()
+                                    if (pendingLiveBaseName == baseName) {
+                                        pendingLiveBaseName = null
+                                        pendingLivePhotoUri = null
+                                        pendingLiveClipFile = null
+                                        Toast.makeText(this, "Motion Photo gagal diproses", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                                 if (livePreRollWanted) handler.postDelayed({ startLivePreRollSegment() }, 250L)
                             }
                         }.start()
@@ -585,7 +608,29 @@ class MainActivity : AppCompatActivity() {
         handler.postDelayed(liveRotationRunnable!!, 9000L)
     }
 
-    private fun trimAndPublishLiveClip(source: File, baseName: String, shutterUs: Long): Boolean {
+    private fun completePendingMotionPhoto(baseName: String) {
+        val photoUri = pendingLivePhotoUri ?: return
+        val clipFile = pendingLiveClipFile ?: return
+        if (pendingLiveBaseName != baseName) return
+
+        pendingLiveBaseName = null
+        pendingLivePhotoUri = null
+        pendingLiveClipFile = null
+
+        Thread {
+            val success = embedMotionPhoto(photoUri, clipFile, baseName)
+            clipFile.delete()
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (success) "Motion Photo tersimpan sebagai satu foto" else "Motion Photo gagal digabung",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }.start()
+    }
+
+    private fun trimLiveClipToFile(source: File, baseName: String, shutterUs: Long): File? {
         val trimmed = File(cacheDir, "${baseName}_motion.mp4")
         var extractor: MediaExtractor? = null
         var muxer: MediaMuxer? = null
@@ -595,7 +640,7 @@ class MainActivity : AppCompatActivity() {
             mediaExtractor.setDataSource(source.absolutePath)
             val videoTrack = (0 until mediaExtractor.trackCount).firstOrNull {
                 mediaExtractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
-            } ?: return false
+            } ?: return null
             val format = mediaExtractor.getTrackFormat(videoTrack)
             val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else Long.MAX_VALUE
             val startUs = (shutterUs - 1_500_000L).coerceAtLeast(0L)
@@ -628,25 +673,83 @@ class MainActivity : AppCompatActivity() {
             muxer = null
             mediaExtractor.release()
             extractor = null
-            if (written == 0) return false
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, "${baseName}_LIVE.mp4")
-                put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                    put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/CoolCam")
+            if (written == 0 || !trimmed.exists() || trimmed.length() == 0L) null else trimmed
+        } catch (_: Exception) {
+            trimmed.delete()
+            null
+        } finally {
+            try { muxer?.release() } catch (_: Exception) { }
+            try { extractor?.release() } catch (_: Exception) { }
+            source.delete()
+        }
+    }
+
+    private fun embedMotionPhoto(photoUri: Uri, motionFile: File, baseName: String): Boolean {
+        val original = File(cacheDir, "${baseName}_still.jpg")
+        val combined = File(cacheDir, "${baseName}_motion_photo.jpg")
+        return try {
+            contentResolver.openInputStream(photoUri)?.use { input ->
+                FileOutputStream(original).use { output -> input.copyTo(output) }
+            } ?: return false
+
+            val xmp = """<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+   xmlns:GCamera="http://ns.google.com/photos/1.0/camera/"
+   xmlns:Container="http://ns.google.com/photos/1.0/container/"
+   xmlns:Item="http://ns.google.com/photos/1.0/container/item/"
+   GCamera:MotionPhoto="1"
+   GCamera:MotionPhotoVersion="1"
+   GCamera:MotionPhotoPresentationTimestampUs="1500000"
+   GCamera:MicroVideo="1"
+   GCamera:MicroVideoVersion="1"
+   GCamera:MicroVideoOffset="${motionFile.length()}"
+   GCamera:MicroVideoPresentationTimestampUs="1500000">
+   <Container:Directory>
+    <rdf:Seq>
+     <rdf:li rdf:parseType="Resource">
+      <Container:Item Item:Mime="image/jpeg" Item:Semantic="Primary" Item:Length="0" Item:Padding="0"/>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <Container:Item Item:Mime="video/mp4" Item:Semantic="Motion" Item:Length="${motionFile.length()}" Item:Padding="0"/>
+     </rdf:li>
+    </rdf:Seq>
+   </Container:Directory>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>"""
+            val xmpPayload = ("http://ns.adobe.com/xap/1.0/\u0000" + xmp).toByteArray(Charsets.UTF_8)
+            val segmentLength = xmpPayload.size + 2
+            if (segmentLength > 65535) return false
+
+            FileOutputStream(combined).use { out ->
+                FileInputStream(original).use { photo ->
+                    val soi = ByteArray(2)
+                    if (photo.read(soi) != 2 || soi[0] != 0xFF.toByte() || soi[1] != 0xD8.toByte()) {
+                        return false
+                    }
+                    out.write(soi)
+                    out.write(0xFF)
+                    out.write(0xE1)
+                    out.write((segmentLength shr 8) and 0xFF)
+                    out.write(segmentLength and 0xFF)
+                    out.write(xmpPayload)
+                    photo.copyTo(out)
+                }
+                FileInputStream(motionFile).use { it.copyTo(out) }
             }
-            val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return false
-            contentResolver.openOutputStream(uri)?.use { out ->
-                FileInputStream(trimmed).use { input -> input.copyTo(out) }
+
+            contentResolver.openOutputStream(photoUri, "wt")?.use { output ->
+                FileInputStream(combined).use { it.copyTo(output) }
             } ?: return false
             true
         } catch (_: Exception) {
             false
         } finally {
-            try { muxer?.release() } catch (_: Exception) { }
-            try { extractor?.release() } catch (_: Exception) { }
-            source.delete()
-            trimmed.delete()
+            original.delete()
+            combined.delete()
         }
     }
 
