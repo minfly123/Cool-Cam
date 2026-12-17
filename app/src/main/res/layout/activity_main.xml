@@ -9,7 +9,7 @@
         android:id="@+id/previewView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:scaleType="fillCenter"
+        app:scaleType="fillCenter"
         app:implementationMode="performance"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
