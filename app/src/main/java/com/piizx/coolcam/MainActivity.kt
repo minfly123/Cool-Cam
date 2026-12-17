@@ -10,6 +10,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.media.MediaExtractor
+import android.media.MediaMuxer
+import android.media.MediaFormat
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -29,7 +33,7 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.MediaStoreOutputOptions
+import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
 import androidx.camera.video.Recorder
@@ -40,6 +44,10 @@ import androidx.core.content.ContextCompat
 import com.piizx.coolcam.databinding.ActivityMainBinding
 import com.piizx.coolcam.gallery.CoolCamGalleryActivity
 import com.piizx.coolcam.ui.InfoDialogFragment
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -55,6 +63,13 @@ class MainActivity : AppCompatActivity() {
     private var imageCapture: ImageCapture? = null
     private var videoCapture: VideoCapture<Recorder>? = null
     private var activeRecording: Recording? = null
+    private var livePhotoRecording: Recording? = null
+    private var liveSegmentFile: File? = null
+    private var liveSegmentStartNanos = 0L
+    private var livePreRollWanted = false
+    private var pendingLiveBaseName: String? = null
+    private var pendingLiveShutterUs = 0L
+    private var liveRotationRunnable: Runnable? = null
     private var lensFacing = CameraSelector.LENS_FACING_BACK
     private var currentMode = CamMode.PHOTO
     private var currentZoom = 1.0f
@@ -154,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnLivePhoto.setOnClickListener {
             livePhotoEnabled = !livePhotoEnabled
             updateLivePhotoButton()
+            refreshLivePreRoll()
         }
         binding.btnZoom05.setOnClickListener { animateZoomTo(0.6f) }
         binding.btnZoom1.setOnClickListener { animateZoomTo(1.0f) }
@@ -224,6 +240,7 @@ class MainActivity : AppCompatActivity() {
         }
         currentMode = mode
         renderMode()
+        refreshLivePreRoll()
         when (mode) {
             CamMode.CINEMATIC -> Toast.makeText(this, "Cinematic: efek depth real-time masih dalam pengembangan.", Toast.LENGTH_LONG).show()
             CamMode.SLO_MO -> Toast.makeText(this, "Slow Motion memakai kualitas video tertinggi yang didukung perangkat; FPS khusus menyusul.", Toast.LENGTH_LONG).show()
@@ -414,6 +431,7 @@ class MainActivity : AppCompatActivity() {
                 val recorder = Recorder.Builder().setQualitySelector(QualitySelector.from(Quality.HIGHEST)).build()
                 videoCapture = VideoCapture.withOutput(recorder)
                 camera = provider.bindToLifecycle(this, selector, preview, imageCapture, videoCapture)
+                refreshLivePreRoll()
                 val state = camera?.cameraInfo?.zoomState?.value
                 if (state != null) {
                     currentZoom = currentZoom.coerceIn(state.minZoomRatio, state.maxZoomRatio)
@@ -434,8 +452,15 @@ class MainActivity : AppCompatActivity() {
         val capture = imageCapture ?: return
         val doCapture = {
             val name = mediaName("CoolCam_")
+            val shutterNanos = SystemClock.elapsedRealtimeNanos()
+            if (livePhotoEnabled && livePhotoRecording != null && liveSegmentStartNanos > 0L) {
+                pendingLiveBaseName = name
+                pendingLiveShutterUs = ((shutterNanos - liveSegmentStartNanos).coerceAtLeast(0L)) / 1000L
+                liveRotationRunnable?.let { handler.removeCallbacks(it) }
+                handler.postDelayed({ livePhotoRecording?.stop() }, 1500L)
+            }
             val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "$name.jpg")
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
                     put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CoolCam")
@@ -446,10 +471,13 @@ class MainActivity : AppCompatActivity() {
             capture.takePicture(output, ContextCompat.getMainExecutor(this),
                 object : ImageCapture.OnImageSavedCallback {
                     override fun onImageSaved(result: ImageCapture.OutputFileResults) {
-                        Toast.makeText(this@MainActivity, "Foto tersimpan di Pictures/CoolCam", Toast.LENGTH_SHORT).show()
-                        if (livePhotoEnabled) startMotionClip()
+                        Toast.makeText(this@MainActivity, if (pendingLiveBaseName == name) "Live Photo sedang diproses…" else "Foto tersimpan di Pictures/CoolCam", Toast.LENGTH_SHORT).show()
                     }
                     override fun onError(error: ImageCaptureException) {
+                        if (pendingLiveBaseName == name) {
+                            pendingLiveBaseName = null
+                            livePhotoRecording?.stop()
+                        }
                         Toast.makeText(this@MainActivity, "Gagal mengambil foto: ${error.message}", Toast.LENGTH_SHORT).show()
                     }
                 })
@@ -473,27 +501,116 @@ class MainActivity : AppCompatActivity() {
         } else doCapture()
     }
 
-    // Beta implementation: a short motion clip is saved beside each still image.
-    // A true pre/post-shutter Live Photo container and gallery playback are planned separately.
-    private fun startMotionClip() {
-        val capture = videoCapture ?: return
-        if (activeRecording != null) return
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, mediaName("CoolCam_Live_"))
-            put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/CoolCam")
+    private fun refreshLivePreRoll() {
+        val shouldRun = livePhotoEnabled && currentMode == CamMode.PHOTO && videoCapture != null && activeRecording == null
+        if (!shouldRun) {
+            livePreRollWanted = false
+            liveRotationRunnable?.let { handler.removeCallbacks(it) }
+            if (pendingLiveBaseName == null) livePhotoRecording?.stop()
+            return
         }
-        val output = MediaStoreOutputOptions.Builder(contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-            .setContentValues(values).build()
-        activeRecording = capture.output.prepareRecording(this, output)
+        livePreRollWanted = true
+        if (livePhotoRecording == null) startLivePreRollSegment()
+    }
+
+    private fun startLivePreRollSegment() {
+        if (!livePreRollWanted || livePhotoRecording != null || pendingLiveBaseName != null) return
+        val capture = videoCapture ?: return
+        val file = File(cacheDir, "live_preroll_${SystemClock.elapsedRealtime()}.mp4")
+        liveSegmentFile = file
+        liveSegmentStartNanos = SystemClock.elapsedRealtimeNanos()
+        val output = FileOutputOptions.Builder(file).build()
+        livePhotoRecording = capture.output.prepareRecording(this, output)
             .start(ContextCompat.getMainExecutor(this)) { event ->
                 if (event is VideoRecordEvent.Finalize) {
-                    activeRecording = null
-                    if (event.hasError()) Toast.makeText(this, "Klip gerak gagal disimpan", Toast.LENGTH_SHORT).show()
+                    livePhotoRecording = null
+                    val source = liveSegmentFile
+                    liveSegmentFile = null
+                    val baseName = pendingLiveBaseName
+                    if (baseName != null && source != null) {
+                        val shutterUs = pendingLiveShutterUs
+                        pendingLiveBaseName = null
+                        Thread {
+                            val ok = trimAndPublishLiveClip(source, baseName, shutterUs)
+                            runOnUiThread {
+                                Toast.makeText(this, if (ok) "Live Photo tersimpan bersama klip gerak" else "Klip Live Photo gagal dibuat", Toast.LENGTH_SHORT).show()
+                                if (livePreRollWanted) handler.postDelayed({ startLivePreRollSegment() }, 250L)
+                            }
+                        }.start()
+                    } else {
+                        source?.delete()
+                        if (livePreRollWanted) handler.postDelayed({ startLivePreRollSegment() }, 250L)
+                    }
                 }
             }
-        handler.postDelayed({ activeRecording?.stop() }, 2500L)
+        liveRotationRunnable = Runnable {
+            if (pendingLiveBaseName == null) livePhotoRecording?.stop()
+        }
+        handler.postDelayed(liveRotationRunnable!!, 9000L)
+    }
+
+    private fun trimAndPublishLiveClip(source: File, baseName: String, shutterUs: Long): Boolean {
+        val trimmed = File(cacheDir, "${baseName}_motion.mp4")
+        var extractor: MediaExtractor? = null
+        var muxer: MediaMuxer? = null
+        return try {
+            extractor = MediaExtractor()
+            extractor.setDataSource(source.absolutePath)
+            val videoTrack = (0 until extractor.trackCount).firstOrNull {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+            } ?: return false
+            val format = extractor.getTrackFormat(videoTrack)
+            val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else Long.MAX_VALUE
+            val startUs = (shutterUs - 1_500_000L).coerceAtLeast(0L)
+            val endUs = (shutterUs + 1_500_000L).coerceAtMost(durationUs)
+            extractor.selectTrack(videoTrack)
+            extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            muxer = MediaMuxer(trimmed.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val outputTrack = muxer.addTrack(format)
+            muxer.start()
+            val buffer = ByteBuffer.allocate(2 * 1024 * 1024)
+            val info = android.media.MediaCodec.BufferInfo()
+            var firstPts = -1L
+            var written = 0
+            while (true) {
+                buffer.clear()
+                val size = extractor.readSampleData(buffer, 0)
+                if (size < 0) break
+                val pts = extractor.sampleTime
+                if (pts > endUs) break
+                if (pts >= startUs || firstPts < 0L) {
+                    if (firstPts < 0L) firstPts = pts
+                    info.set(0, size, (pts - firstPts).coerceAtLeast(0L), extractor.sampleFlags)
+                    muxer.writeSampleData(outputTrack, buffer, info)
+                    written++
+                }
+                if (!extractor.advance()) break
+            }
+            muxer.stop()
+            muxer.release()
+            muxer = null
+            extractor.release()
+            extractor = null
+            if (written == 0) return false
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "${baseName}_LIVE.mp4")
+                put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                    put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/CoolCam")
+            }
+            val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+            contentResolver.openOutputStream(uri)?.use { out ->
+                FileInputStream(trimmed).use { input -> input.copyTo(out) }
+            } ?: return false
+            true
+        } catch (_: Exception) {
+            false
+        } finally {
+            try { muxer?.release() } catch (_: Exception) { }
+            try { extractor?.release() } catch (_: Exception) { }
+            source.delete()
+            trimmed.delete()
+        }
     }
 
     private fun toggleVideoRecording() {
@@ -511,12 +628,15 @@ class MainActivity : AppCompatActivity() {
         }
         val output = MediaStoreOutputOptions.Builder(contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
             .setContentValues(values).build()
+        livePreRollWanted = false
+        livePhotoRecording?.stop()
         activeRecording = capture.output.prepareRecording(this, output)
             .start(ContextCompat.getMainExecutor(this)) { event ->
                 if (event is VideoRecordEvent.Finalize) {
                     activeRecording = null
                     if (event.hasError()) Toast.makeText(this, "Rekaman gagal: ${event.error}", Toast.LENGTH_SHORT).show()
                     else Toast.makeText(this, "Video tersimpan", Toast.LENGTH_SHORT).show()
+                    refreshLivePreRoll()
                 }
             }
     }
@@ -536,6 +656,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         zoomAnimator?.cancel()
+        livePreRollWanted = false
+        livePhotoRecording?.stop()
         activeRecording?.stop()
         super.onDestroy()
     }
