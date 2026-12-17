@@ -23,9 +23,26 @@ jobs:
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
 
-      - name: Inspect layout_constraint in XML files
+      - name: Patch and verify layout_constraint attributes
         run: |
-          grep -rn --include="*.xml" "layout_constraint" . || echo "NO MATCH FOUND"
+          python3 -c '
+          import pathlib
+          found = False
+          for path in pathlib.Path(".").rglob("*.xml"):
+              text = path.read_text(encoding="utf-8", errors="ignore")
+              if "android:layout_constraint" in text:
+                  found = True
+                  print("Before patch:", path)
+                  for i, line in enumerate(text.splitlines(), 1):
+                      if "android:layout_constraint" in line:
+                          print(f"  L{i}: {line.strip()}")
+                  fixed = text.replace("android:layout_constraint", "app:layout_constraint")
+                  path.write_text(fixed, encoding="utf-8")
+          if not found:
+              print("No android:layout_constraint found in any .xml file in workspace.")
+          '
+          echo "--- Remaining android:layout_constraint after patch ---"
+          grep -rn --include="*.xml" "android:layout_constraint" . || echo "NONE LEFT"
 
       - name: Build Debug APK
         run: |
