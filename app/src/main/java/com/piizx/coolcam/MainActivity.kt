@@ -178,7 +178,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnQuality.setOnClickListener {
             qualityCapture = !qualityCapture
-            imageCapture?.captureMode = if (qualityCapture) ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY else ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
+            Toast.makeText(this, if (qualityCapture) "Prioritas kualitas diterapkan saat kamera dibuka ulang" else "Prioritas kecepatan diterapkan saat kamera dibuka ulang", Toast.LENGTH_SHORT).show()
             updateToolLabels()
         }
         binding.btnGlass.setOnClickListener { showGlassOptions() }
