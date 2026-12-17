@@ -34,6 +34,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FileOutputOptions
+import androidx.camera.video.MediaStoreOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
 import androidx.camera.video.Recorder
@@ -554,17 +555,18 @@ class MainActivity : AppCompatActivity() {
         var extractor: MediaExtractor? = null
         var muxer: MediaMuxer? = null
         return try {
-            extractor = MediaExtractor()
-            extractor.setDataSource(source.absolutePath)
-            val videoTrack = (0 until extractor.trackCount).firstOrNull {
-                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+            val mediaExtractor = MediaExtractor()
+            extractor = mediaExtractor
+            mediaExtractor.setDataSource(source.absolutePath)
+            val videoTrack = (0 until mediaExtractor.trackCount).firstOrNull {
+                mediaExtractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
             } ?: return false
-            val format = extractor.getTrackFormat(videoTrack)
+            val format = mediaExtractor.getTrackFormat(videoTrack)
             val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else Long.MAX_VALUE
             val startUs = (shutterUs - 1_500_000L).coerceAtLeast(0L)
             val endUs = (shutterUs + 1_500_000L).coerceAtMost(durationUs)
-            extractor.selectTrack(videoTrack)
-            extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            mediaExtractor.selectTrack(videoTrack)
+            mediaExtractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             muxer = MediaMuxer(trimmed.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             val outputTrack = muxer.addTrack(format)
             muxer.start()
@@ -574,22 +576,22 @@ class MainActivity : AppCompatActivity() {
             var written = 0
             while (true) {
                 buffer.clear()
-                val size = extractor.readSampleData(buffer, 0)
+                val size = mediaExtractor.readSampleData(buffer, 0)
                 if (size < 0) break
-                val pts = extractor.sampleTime
+                val pts = mediaExtractor.sampleTime
                 if (pts > endUs) break
                 if (pts >= startUs || firstPts < 0L) {
                     if (firstPts < 0L) firstPts = pts
-                    info.set(0, size, (pts - firstPts).coerceAtLeast(0L), extractor.sampleFlags)
+                    info.set(0, size, (pts - firstPts).coerceAtLeast(0L), mediaExtractor.sampleFlags)
                     muxer.writeSampleData(outputTrack, buffer, info)
                     written++
                 }
-                if (!extractor.advance()) break
+                if (!mediaExtractor.advance()) break
             }
             muxer.stop()
             muxer.release()
             muxer = null
-            extractor.release()
+            mediaExtractor.release()
             extractor = null
             if (written == 0) return false
             val values = ContentValues().apply {
