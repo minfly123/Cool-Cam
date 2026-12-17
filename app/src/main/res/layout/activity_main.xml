@@ -3,45 +3,59 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_water_screen">
+    android:background="#090B12">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="76dp"
-        android:layout_marginBottom="168dp"
+        android:scaleType="fillCenter"
+        app:implementationMode="performance"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Top Glass Bar -->
+    <View
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:background="@drawable/bg_top_scrim"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="250dp"
+        android:background="@drawable/bg_bottom_scrim"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <LinearLayout
         android:id="@+id/topGlassBar"
         android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_glass_pill"
+        android:layout_height="52dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_glass_panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
             android:id="@+id/btnInfo"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_glass_pill"
             android:gravity="center"
-            android:text="!"
-            android:textColor="@color/ios_blue"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:text="ⓘ"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp" />
 
         <TextView
             android:id="@+id/tvAppBrand"
@@ -49,92 +63,89 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Cool Cam"
-            android:textColor="@color/ink_primary"
+            android:text="COOL-CAM"
+            android:textColor="#FFFFFF"
             android:textSize="15sp"
+            android:letterSpacing="0.12"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnFlash"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_glass_pill"
             android:gravity="center"
             android:paddingHorizontal="12dp"
-            android:text="FLASH: OFF"
-            android:textColor="@color/ink_primary"
-            android:textSize="12sp"
+            android:text="FLASH OFF"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Smooth Zoom Pill -->
     <LinearLayout
         android:id="@+id/zoomPill"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_glass_pill"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_glass_panel"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp"
         app:layout_constraintBottom_toTopOf="@id/bottomGlassDock"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        android:layout_marginBottom="18dp">
 
         <TextView
             android:id="@+id/btnZoom05"
-            android:layout_width="42dp"
-            android:layout_height="28dp"
+            android:layout_width="48dp"
+            android:layout_height="30dp"
             android:gravity="center"
-            android:text="0.5x"
-            android:textColor="@color/ink_primary"
+            android:text="0.5×"
+            android:textColor="#FFFFFF"
             android:textSize="12sp" />
-
         <TextView
             android:id="@+id/btnZoom1"
-            android:layout_width="42dp"
-            android:layout_height="28dp"
+            android:layout_width="48dp"
+            android:layout_height="30dp"
             android:gravity="center"
-            android:text="1x"
-            android:textColor="@color/ios_blue"
+            android:text="1×"
+            android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold" />
-
         <TextView
             android:id="@+id/btnZoom2"
-            android:layout_width="42dp"
-            android:layout_height="28dp"
+            android:layout_width="48dp"
+            android:layout_height="30dp"
             android:gravity="center"
-            android:text="2x"
-            android:textColor="@color/ink_primary"
+            android:text="2×"
+            android:textColor="#FFFFFF"
             android:textSize="12sp" />
-
         <TextView
             android:id="@+id/tvZoomReadout"
-            android:layout_width="wrap_content"
-            android:layout_height="28dp"
+            android:layout_width="48dp"
+            android:layout_height="30dp"
             android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingEnd="4dp"
-            android:text="1.0x"
-            android:textColor="@color/ink_secondary"
-            android:textSize="12sp" />
+            android:text="1.0×"
+            android:textColor="#D8E2F2"
+            android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- Bottom Glass Dock -->
     <LinearLayout
         android:id="@+id/bottomGlassDock"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="18dp"
         android:background="@drawable/bg_glass_panel"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingVertical="12dp"
+        android:paddingTop="13dp"
+        android:paddingBottom="14dp"
+        android:paddingHorizontal="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -146,48 +157,58 @@
                 android:id="@+id/btnModePhoto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:text="PHOTO"
-                android:textColor="@color/ios_blue"
+                android:layout_marginHorizontal="13dp"
+                android:text="FOTO"
+                android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/btnModeVideo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
+                android:layout_marginHorizontal="13dp"
                 android:text="VIDEO"
-                android:textColor="@color/ink_secondary"
+                android:textColor="#C7CEDB"
                 android:textSize="12sp" />
-
             <TextView
                 android:id="@+id/btnModePortrait"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:text="PORTRAIT"
-                android:textColor="@color/ink_secondary"
+                android:layout_marginHorizontal="13dp"
+                android:text="POTRET"
+                android:textColor="#C7CEDB"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnLivePhoto"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_glass_pill"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="● LIVE ON"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="24dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnOpenGallery"
-                android:layout_width="64dp"
+                android:layout_width="60dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
                 android:text="GALERI"
-                android:textColor="@color/ink_primary"
-                android:textSize="11sp"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
             <View
@@ -197,16 +218,16 @@
 
             <FrameLayout
                 android:id="@+id/btnShutter"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
                 android:background="@drawable/bg_shutter_outer">
 
                 <View
                     android:id="@+id/shutterInner"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_glass_pill" />
+                    android:background="@drawable/bg_shutter_inner" />
             </FrameLayout>
 
             <View
@@ -216,15 +237,14 @@
 
             <TextView
                 android:id="@+id/btnSwitchLens"
-                android:layout_width="64dp"
+                android:layout_width="60dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
                 android:text="FLIP"
-                android:textColor="@color/ink_primary"
+                android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
