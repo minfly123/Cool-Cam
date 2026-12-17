@@ -330,7 +330,12 @@ class MainActivity : AppCompatActivity() {
             "TIMER", "FILTER", "GLASS",
             "ALAT", "WATERMARK", "TENTANG"
         )
-        val icons = arrayOf("ϟ", "◎", "▣", "HDR", "±", "▦", "◴", "◉", "◌", "⌁", "▱", "ⓘ")
+        val iconResources = intArrayOf(
+            R.drawable.ic_flash, R.drawable.ic_live, R.drawable.ic_crop,
+            R.drawable.ic_tune, R.drawable.ic_exposure, R.drawable.ic_grid,
+            R.drawable.ic_timer, R.drawable.ic_filter, R.drawable.ic_filter,
+            R.drawable.ic_tune, R.drawable.ic_watermark, R.drawable.ic_info
+        )
         val actions = arrayOf<() -> Unit>(
             { binding.btnFlash.performClick() },
             { binding.btnLivePhoto.performClick() },
@@ -371,16 +376,15 @@ class MainActivity : AppCompatActivity() {
                     actions[index]()
                 }
             }
-            val icon = android.widget.TextView(this).apply {
-                text = icons[index]
-                textSize = if (index == 3) 17f else 28f
-                setTextColor(android.graphics.Color.WHITE)
-                gravity = android.view.Gravity.CENTER
+            val icon = android.widget.ImageView(this).apply {
+                setImageResource(iconResources[index])
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setPadding(15, 15, 15, 15)
                 background = getDrawable(R.drawable.bg_glass_pill)
-                elevation = 2f
+                elevation = 1f
                 layoutParams = android.widget.LinearLayout.LayoutParams(
-                    (64 * resources.displayMetrics.density).toInt(),
-                    (64 * resources.displayMetrics.density).toInt()
+                    (56 * resources.displayMetrics.density).toInt(),
+                    (56 * resources.displayMetrics.density).toInt()
                 )
             }
             val caption = android.widget.TextView(this).apply {
